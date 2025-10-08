@@ -1,15 +1,19 @@
+import { Route, Routes } from "react-router-dom"
 import { Button } from "./components/ui/button"
+import HomePage from "./pages/HomePage"
+import LoginPage from "./pages/LoginPage"
+import RegisterPage from "./pages/RegisterPage"
 
 
 function App() {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center ">
-       
-      <Button>Click </Button>
-      <h1 className="text-3xl text-red-600">heloo</h1>
-      
+   <Routes>
+          <Route path="/" element={<HomePage/>}/>
+          <Route path="/login" element={<LoginPage/>}/>
+          <Route path="/register" element={<RegisterPage/>}/>
+    </Routes>
+
    
-    </div>
   )
 }
 
