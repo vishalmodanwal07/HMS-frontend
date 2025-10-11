@@ -14,11 +14,62 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useState } from "react"
+import toast from "react-hot-toast"
+import { useNavigate } from "react-router-dom"
+import { validEmail } from "../Utils/validation"
+import axiosConfig from "../Utils/axiosConfig"
+import { API_ENDPOINT } from "../Utils/apiEndpoints"
 
 export function SignupForm({
   className,
   ...props
 }) {
+  const[name , setName]= useState("");
+  const[email ,  setEmail] = useState("");
+  const[password , setPassword] = useState("");
+  const[role , setRole] = useState("");
+  
+
+  const navigate = useNavigate();
+
+  const handleSubmit = async(e)=>{
+    e.preventDefault();
+    if(!name.trim()){
+       toast("Please Entre your FullName");
+      return;
+    }
+     if(!validEmail(email)){
+      toast("Please Entre your correct email") 
+      return;
+    }
+     if(!password.trim()){
+      toast("Please Entre your password");
+      return;
+    }
+     if(!role.trim()){
+      toast("Please Entre your role");
+    }
+    console.log({ name, email, password, role });
+
+   //signup api call
+    try {
+   const response = await axiosConfig.post(API_ENDPOINT.REGISTER , {
+        name ,
+        email,
+        password,
+        role
+      });
+      if(response.status===201){
+        toast.success("Profile created successfully");
+        navigate("/login");
+      }
+    } catch (error) {
+      console.log(error);
+      toast.fail("something went wrong");
+    }
+  }
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -33,23 +84,23 @@ export function SignupForm({
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="name">Full Name</FieldLabel>
-                <Input id="name" type="text" placeholder="John Doe" required />
+                <Input id="name" type="text" placeholder="John Doe" value={name} onChange={(e)=>setName(e.target.value)}required />
               </Field>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" type="email" placeholder="m@example.com" required />
+                <Input id="email" type="email" placeholder="m@example.com" value={email} onChange={(e)=>setEmail(e.target.value)} required />
               </Field>
               <Field>
                 <Field className="grid grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input id="password" type="password" required />
+                    <Input id="password" type="password" value={password} onChange={(e)=>setPassword(e.target.value)} required />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="confirm-password">
-                      Confirm Password
+                    <FieldLabel htmlFor="role">
+                      Role
                     </FieldLabel>
-                    <Input id="confirm-password" type="password" required />
+                    <Input id="role" type="password" value={role} onChange={(e)=>setRole(e.target.value)} required />
                   </Field>
                 </Field>
                 <FieldDescription>
@@ -57,7 +108,7 @@ export function SignupForm({
                 </FieldDescription>
               </Field>
               <Field>
-                <Button type="submit">Create Account</Button>
+                <Button onClick={handleSubmit}>Create Account</Button>
                 <FieldDescription className="text-center">
                   Already have an account? <a href="/login">Sign in</a>
                 </FieldDescription>
